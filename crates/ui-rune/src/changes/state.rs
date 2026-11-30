@@ -253,7 +253,6 @@ pub struct ChangesState {
     /// Only ever one: a second `+` moves the card rather than stacking two
     /// half-written notes.
     pub draft: Option<CommentDraft>,
-    pub hover: Option<HoverRow>,
     /// Snapshot of the staged comments the row model was built from.
     pub comments: Vec<DiffComment>,
     comment_key: u64,
@@ -313,7 +312,6 @@ impl Default for ChangesState {
             ref_menu_open: false,
             ref_search: TextEdit::new(""),
             draft: None,
-            hover: None,
             comments: Vec::new(),
             comment_key: 0,
             comments_dirty: false,
@@ -851,26 +849,6 @@ impl ChangesState {
             .clone()
     }
 
-    pub fn set_hover(&mut self, path: &str, anchor: Option<(CommentSide, u32)>) {
-        self.hover = anchor.map(|(side, line)| HoverRow {
-            path: path.to_string(),
-            side,
-            line,
-        });
-    }
-
-    pub fn clear_hover(&mut self, path: &str, anchor: (CommentSide, u32)) {
-        if self.hovering(path, anchor) {
-            self.hover = None;
-        }
-    }
-
-    pub fn hovering(&self, path: &str, anchor: (CommentSide, u32)) -> bool {
-        self.hover
-            .as_ref()
-            .is_some_and(|hover| hover.path == path && (hover.side, hover.line) == anchor)
-    }
-
     // ---- rows / folds ---------------------------------------------------
 
     pub fn set_visible(&mut self, rows: Range<usize>) {
@@ -909,18 +887,6 @@ impl ChangesState {
             *r = (r.start as isize + delta) as usize..(r.end as isize + delta) as usize;
         }
         self.row_version = self.row_version.wrapping_add(1);
-    }
-
-    pub fn toggle_fold(&mut self, file_ix: usize) {
-        let Some(path) = self
-            .parsed
-            .as_ref()
-            .and_then(|parsed| parsed.files.get(file_ix))
-            .map(|file| file.path.clone())
-        else {
-            return;
-        };
-        self.toggle_fold_path(&path);
     }
 
     /// Fold/unfold a file by its path. Handlers must be path-keyed: a virtual
@@ -1051,7 +1017,6 @@ impl ChangesState {
     /// the flattening changes.
     pub fn toggle_mode(&mut self) {
         self.mode = self.mode.toggled();
-        self.hover = None;
         if let Some(env) = self.env.clone()
             && let Some(dir) = env.data_dir
         {

@@ -63,7 +63,7 @@ pub struct ParsedUserMessage {
     pub attachments: Vec<UserImageAttachment>,
 }
 
-fn name_from_path(path: &str) -> String {
+pub(crate) fn name_from_path(path: &str) -> String {
     let name = path
         .rsplit(['/', '\\'])
         .next()
@@ -568,18 +568,6 @@ fn alias_key(device_id: &str, id8: &str) -> (String, String) {
     key(device_id, &format!("upload-alias://{id8}"))
 }
 
-/// Seed the just-sent image under its upload identity.
-pub fn seed_attachment_alias(
-    device_id: &str,
-    upload_id: &str,
-    name: &str,
-    image: Arc<rune::Image>,
-) {
-    let id8: String = upload_id.chars().take(8).collect();
-    let (device, path) = alias_key(device_id, &id8);
-    store_loaded(&device, &path, name, image);
-}
-
 /// Claim the load for a source: `true` ⇒ start fetching now.
 pub fn begin_load(device_id: &str, path: &str) -> bool {
     let mut cache = cache().lock().unwrap();
@@ -628,8 +616,10 @@ pub fn store_error(device_id: &str, path: &str) {
     );
 }
 
-/// Seed the cache after a successful upload.
-pub fn seed_attachment(device_id: &str, path: &str, name: &str, image: Arc<rune::Image>) {
+/// Seed the cache from bytes this process already holds (the just-sent
+/// bubble), so the sender's own attachment never round-trips.
+pub fn seed_bytes(device_id: &str, path: &str, name: &str, bytes: Arc<[u8]>) {
+    let image = Arc::new(image_cache().load(bytes));
     store_loaded(device_id, path, name, image);
 }
 

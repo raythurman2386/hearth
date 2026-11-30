@@ -19,7 +19,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use rune::{El, Span, TextStyle, col, el, row, text};
+use rune::{El, TextStyle, col, el, row, text};
 use rune_kit::Markdown;
 use rune_kit::markdown::MarkdownStyle;
 use rune_kit::syntax::{Highlighter, Paint};
@@ -40,14 +40,6 @@ pub const CODE_TEXT_SIZE: f32 = 12.5;
 pub const CODE_LINE_HEIGHT: f32 = 18.0;
 pub const CODE_PADDING_X: f32 = 12.0;
 pub const CODE_PADDING_Y: f32 = 10.0;
-
-/// A faint code-block wash over the panel.
-pub fn inline_code_text(theme: &Theme) -> rune::Color {
-    theme.code_text
-}
-pub fn inline_code_wash(theme: &Theme) -> rune::Color {
-    theme.code_wash
-}
 
 /// Map hearth_syntax tokens onto rune-kit's paint contract.
 ///
@@ -446,40 +438,6 @@ pub fn render_tree_block(
 ) -> Option<El> {
     let top = tree.blocks.get(block_ix)?;
     Some(render_block(&top.block, streaming, true, theme))
-}
-
-/// Plain rich text for a non-markdown surface (a user bubble) from inline runs.
-pub fn inline_text(runs: &[InlineRun], size: f32, line_height: f32, theme: &Theme) -> El {
-    let mut content = String::new();
-    let mut spans: Vec<Span> = Vec::new();
-    for run in runs {
-        let start = content.len();
-        content.push_str(&run.text);
-        let end = content.len();
-        if start == end {
-            continue;
-        }
-        let mut span = Span::new(start, end);
-        if run.style.bold {
-            span.weight = Some(600.0);
-        }
-        if run.style.italic {
-            span.italic = true;
-        }
-        if run.style.code {
-            span.mono = true;
-            span.bg = Some(inline_code_wash(theme));
-            span.bg_pad = 2.0;
-        }
-        if run.style.strikethrough {
-            span = span.color(theme.text_muted);
-        }
-        spans.push(span);
-    }
-    rune::rich(content, spans)
-        .font(TextStyle::new(size, 400.0).lh(line_height))
-        .color(theme.text)
-        .wrap()
 }
 
 #[cfg(test)]

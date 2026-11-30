@@ -25,7 +25,7 @@ use super::pure::{
 };
 use super::send;
 use super::slash;
-use super::{ComposerState, Placeholder, add_paths, add_staged, on_edit, on_input_key};
+use super::{ComposerState, add_paths, add_staged, on_edit, on_input_key};
 
 /// The input element's key (the completion popups anchor to it).
 pub const INPUT_KEY: &str = "composer/input";
@@ -926,11 +926,6 @@ pub fn placeholder(app: &App) -> &str {
     &app.composer.placeholder
 }
 
-/// The `Placeholder::COMPOSER` default (used by the shell's boot state).
-pub fn default_placeholder() -> &'static str {
-    Placeholder::COMPOSER
-}
-
 /// Keep a reference to the composer state type for docs/tests.
 pub fn state(app: &App) -> &ComposerState {
     &app.composer
@@ -939,6 +934,7 @@ pub fn state(app: &App) -> &ComposerState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::composer::Placeholder;
 
     #[test]
     fn input_key_is_prefixed() {

@@ -191,7 +191,7 @@ pub fn send(app: &mut App, text: String, steer: bool) {
             .map(|att| format!("pending/{}/{}", att.id, att.name))
             .collect()
     };
-    let echo_text = attachments::with_attachments(&text, &echo_paths);
+    let echo_text = crate::attachments::with_attachments(&text, &echo_paths);
     // Every seed is `(device, path)` so the outcome can retire it.
     let mut seed_keys: Vec<(String, String)> = Vec::new();
     // Queued flow also seeds the UPLOAD ALIAS: the host rewrites the persisted
@@ -334,7 +334,7 @@ pub fn send(app: &mut App, text: String, steer: bool) {
                         seed_keys.push((device_id.clone(), path.clone()));
                     }
                 }
-                content = attachments::with_attachments(&text, &attachment_paths);
+                content = crate::attachments::with_attachments(&text, &attachment_paths);
             }
 
             // Resolve the working directory: existing chats keep theirs; new

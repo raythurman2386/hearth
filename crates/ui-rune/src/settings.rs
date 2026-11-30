@@ -212,8 +212,6 @@ pub mod shortcuts;
 pub mod widgets;
 
 /// Sidebar drag-resize bounds (px).
-pub const SIDEBAR_MIN: f32 = 208.0;
-pub const SIDEBAR_MAX: f32 = 400.0;
 pub const SIDEBAR_DEFAULT: f32 = 256.0;
 
 /// Right ("Changes") pane drag-resize floor and default (px). Its runtime

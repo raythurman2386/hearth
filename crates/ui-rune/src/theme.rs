@@ -12,7 +12,7 @@
 //! `theme.rs` this was ported from).
 
 use hearth_syntax::HighlightKind;
-use rune::color::{Color, oklch, srgb_decode};
+use rune::color::{Color, srgb_decode};
 use rune_kit::{Kit, PaletteSeed, StateColors};
 
 use crate::omarchy::OmarchyTheme;
@@ -763,14 +763,6 @@ pub fn card_selected_bg(appearance: Appearance) -> Color {
     }
 }
 
-/// The selected chip's bright outline colour.
-pub fn card_selected_ring(appearance: Appearance) -> Color {
-    match appearance {
-        Appearance::Dark => hairline_for(appearance, 0.09),
-        Appearance::Light => hsla(0.0, 0.0, 0.0, 0.07),
-    }
-}
-
 /// An exact achromatic tone from an 8-bit channel value.
 pub fn grey(value: u8) -> Color {
     hsla(0.0, 0.0, value as f32 / 255.0, 1.0)
@@ -799,11 +791,6 @@ pub fn hsla(h: f32, s: f32, l: f32, a: f32) -> Color {
         b: srgb_decode(b),
         a,
     }
-}
-
-/// Convert an oklch color (CSS notation: L 0..1, C, H in degrees) to [`Color`].
-pub fn oklch_color(l: f32, c: f32, h_deg: f32) -> Color {
-    oklch(l, c, h_deg)
 }
 
 /// HSL → sRGB components 0..1.

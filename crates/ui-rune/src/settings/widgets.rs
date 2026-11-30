@@ -5,7 +5,7 @@
 //! px-6 pb-16 pt-8`, section cards `rounded-xl border bg-card`, rows
 //! `px-5 py-3.5`); colours come from [`Theme`].
 
-use rune::{Color, El, ScrollSpec, TextStyle, col, el, row, text};
+use rune::{El, ScrollSpec, TextStyle, col, el, row, text};
 
 use crate::icons;
 use crate::theme::Theme;
@@ -227,20 +227,6 @@ pub fn ghost_action(_theme: &Theme) -> El {
         .radius(8.0)
         .center_y()
         .cursor(rune::Cursor::Pointer)
-}
-
-/// A ghost action with its label already in place.
-pub fn ghost_label(theme: &Theme, label: impl Into<String>) -> El {
-    ghost_action(theme).hover(theme.ink(0.06)).child(
-        text(label.into())
-            .font(TextStyle::new(12.0, 400.0))
-            .color(theme.text_muted),
-    )
-}
-
-/// The standard ghost hover wash.
-pub fn ghost_hover(theme: &Theme) -> Color {
-    theme.ink(0.06)
 }
 
 /// The dismissible red error strip.

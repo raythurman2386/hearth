@@ -6,7 +6,7 @@
 //! the sent message so the transcript draws a pill instead of the bullets the
 //! agent reads. Nothing here knows what a diff comment is.
 
-use rune::{Color, El, TextStyle, el, row, text};
+use rune::{El, TextStyle, el, row, text};
 
 use crate::theme::Theme;
 
@@ -157,11 +157,6 @@ pub fn card(badge: &MessageBadge, theme: &Theme) -> El {
         );
     }
     out
-}
-
-/// The pill's icon tint (kept for parity with the gpui helper).
-pub fn icon_tint(theme: &Theme) -> Color {
-    theme.text_muted.alpha(0.7)
 }
 
 #[cfg(test)]

@@ -20,35 +20,8 @@ use super::{
     submit_rename_space,
 };
 
-/// A remote listing's lifecycle.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub enum Loadable<T> {
-    #[default]
-    Idle,
-    Loading,
-    Ready(T),
-    Error(String),
-}
-
-impl<T> Loadable<T> {
-    pub fn ready(&self) -> Option<&T> {
-        match self {
-            Self::Ready(value) => Some(value),
-            _ => None,
-        }
-    }
-
-    pub fn error(&self) -> Option<&str> {
-        match self {
-            Self::Error(message) => Some(message),
-            _ => None,
-        }
-    }
-
-    pub fn is_loading(&self) -> bool {
-        matches!(self, Self::Idle | Self::Loading)
-    }
-}
+/// A remote listing's lifecycle. Shared with the pickers' load state.
+pub use crate::pickers::loads::Loadable;
 
 /// The space-filter dropdown, `Some` while open.
 #[derive(Debug)]

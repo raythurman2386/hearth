@@ -297,13 +297,6 @@ impl App {
         self.auth = Some(auth);
     }
 
-    pub fn apply_auth_value(&mut self, value: serde_json::Value) {
-        match parse_auth_state(&value) {
-            Some(auth) => self.apply_auth(auth),
-            None => tracing::warn!("dropping unrecognized AuthStatus frame"),
-        }
-    }
-
     pub fn apply_transcript(&mut self, entries: Vec<SessionMessageEntry>) {
         if let Some(chat_id) = self.selected_chat.as_deref()
             && let Some(echoes) = self.echoes.get_mut(chat_id)
@@ -368,13 +361,6 @@ impl App {
             guard.cancel();
         }
         self.sub_transcripts.remove(doc_id);
-    }
-
-    pub fn set_subagent_snapshot(&mut self, doc_id: String, entries: Vec<SessionMessageEntry>) {
-        if let Some(guard) = self.sub_watch_guards.remove(&doc_id) {
-            guard.cancel();
-        }
-        self.sub_transcripts.insert(doc_id, entries);
     }
 
     pub fn push_echo(&mut self, chat_id: &str, entry: SessionMessageEntry) {

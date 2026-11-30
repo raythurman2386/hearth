@@ -17,10 +17,9 @@ use crate::state::App;
 use crate::theme::Theme;
 
 use super::panels::{self, conversation_width, right_target, sidebar_target};
-use super::titlebar::platform_cluster_inset;
 use super::{
-    RightSurface, Route, add_diff_surface, add_terminal_surface, open_settings,
-    resolved_right_active, right_pane_open, terminal_open,
+    RightSurface, Route, add_diff_surface, add_terminal_surface, resolved_right_active,
+    right_pane_open, terminal_open,
 };
 
 /// The boot splash's bare page under the overlay.
@@ -553,60 +552,4 @@ fn picker_card(
                         .color(theme.text_muted),
                 ),
         )
-}
-
-#[allow(dead_code)]
-fn surface_placeholder(
-    theme: &Theme,
-    glyph: &'static rune::Icon,
-    title: &str,
-    hint: &str,
-    close: impl Fn(&mut App) + 'static,
-) -> El {
-    col()
-        .w_full()
-        .h_full()
-        .padding(Theme::SPACE_MD)
-        .gap(8.0)
-        .child(
-            row()
-                .w_full()
-                .gap(8.0)
-                .center_y()
-                .child(icon(glyph, 15.0).color(theme.text_muted))
-                .child(
-                    text(title.to_string())
-                        .font(TextStyle::new(13.0, 500.0))
-                        .color(theme.text)
-                        .grow(1.0),
-                )
-                .child(
-                    icon(&icons::CLOSE, 12.0)
-                        .color(theme.text_muted)
-                        .cursor(Cursor::Pointer)
-                        .on_press(close),
-                ),
-        )
-        .child(
-            text(hint.to_string())
-                .font(TextStyle::new(12.0, 400.0))
-                .color(theme.text_faint)
-                .wrap(),
-        )
-}
-
-/// Settings route helper used by menu/keyboard handlers that need the current section.
-pub fn current_settings_section(app: &App) -> crate::settings::SettingsSection {
-    app.shell.route.section().unwrap_or(app.settings_ui.section)
-}
-
-/// Open the settings section currently remembered when no section is given.
-pub fn open_last_settings(app: &mut App) {
-    open_settings(app, current_settings_section(app));
-}
-
-/// The main-pane header start (kept for the wave-2 transcript header).
-pub fn content_left(app: &App, cx: &rune::Cx<App>) -> f32 {
-    let sidebar = sidebar_target(app.settings.sidebar_collapsed, SIDEBAR_DEFAULT);
-    sidebar.max(platform_cluster_inset(cx))
 }

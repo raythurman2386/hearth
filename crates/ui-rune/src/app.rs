@@ -22,8 +22,8 @@ pub static FONTS: &[&[u8]] = &[
 pub fn spec() -> AppSpec<App> {
     AppSpec {
         title: "Hearth",
-        size: (1320.0, 880.0),
-        min_size: Some((900.0, 600.0)),
+        size: WINDOW_SIZE,
+        min_size: Some(WINDOW_MIN_SIZE),
         init: empty,
         view: App::view,
         scenes: SCENES,

@@ -78,7 +78,7 @@ Override the binary with `HUGINN_EXECUTABLE` if `huginn` is not on PATH (Hearth 
 - The **changes** / diff pane reflects the working tree the session uses.
 - A **terminal** pane is available for interactive shells on the host; it is separate from the agent’s own tool sandbox.
 
-Exact UI affordances match the gpui shell; if a chip is missing, the harness or catalog may still be loading, or the agent may be disabled under Settings → Agents.
+Exact UI affordances match the Rune shell; if a chip is missing, the harness or catalog may still be loading, or the agent may be disabled under Settings → Agents.
 
 ## Headless + remote UI (same machine)
 

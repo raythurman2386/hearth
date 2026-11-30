@@ -13,10 +13,7 @@ use crate::settings::SIDEBAR_DEFAULT;
 use crate::state::App;
 use crate::theme::Theme;
 
-use super::{
-    RightSurface, delete_chat, open_rename_chat, open_settings, resolved_right_active,
-    set_chat_archived, submit_rename_chat,
-};
+use super::{delete_chat, open_rename_chat, open_settings, set_chat_archived, submit_rename_chat};
 
 /// Sidebar identity and account menu: the runtime's fixed data boundary, then Settings.
 pub fn render_user_menu(app: &App, theme: &Theme, layer: &mut Vec<El>) -> El {
@@ -328,15 +325,4 @@ pub fn render_jump_to_bottom(app: &App, theme: &Theme, stack_h: f32) -> Option<E
                     .child(pill),
             ),
     )
-}
-
-/// The right-pane header's surface label, for the titlebar strip.
-pub fn active_surface_label(app: &App) -> Option<String> {
-    match resolved_right_active(app) {
-        RightSurface::Shared => None,
-        surface => super::right_surface_rows(app)
-            .into_iter()
-            .find(|(row, _)| *row == surface)
-            .map(|(_, title)| title),
-    }
 }
