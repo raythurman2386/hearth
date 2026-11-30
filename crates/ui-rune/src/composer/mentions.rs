@@ -574,17 +574,6 @@ pub fn is_mention_pill(id: &str) -> bool {
     mention_from_pill_id(id).is_some()
 }
 
-/// A pill id of the `@` prefix (`Mark::Pill` ids are app-defined).
-pub fn mention_ids(edit: &TextEdit) -> Vec<(Range<usize>, String)> {
-    edit.pills()
-        .filter(|(_, id)| id.starts_with(FILE_MENTION_SCHEME))
-        .map(|(range, id)| (range, id.to_string()))
-        .collect()
-}
-
-/// Marker so callers can see the mark kind used for mentions.
-pub const MENTION_MARK: &str = "pill";
-
 /// The `Mark::Pill` variant accessor (documents the binding explicitly).
 pub fn is_pill_mark(mark: &Mark) -> bool {
     matches!(mark, Mark::Pill(_))

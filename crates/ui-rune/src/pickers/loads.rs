@@ -56,22 +56,17 @@ impl<T> Loadable<T> {
         }
     }
 
-    pub fn ready_mut(&mut self) -> Option<&mut T> {
-        match self {
-            Self::Ready(value) => Some(value),
-            _ => None,
-        }
-    }
-
     pub fn error(&self) -> Option<&str> {
         match self {
             Self::Error(message) => Some(message),
             _ => None,
         }
     }
+}
 
-    pub fn is_idle(&self) -> bool {
-        matches!(self, Self::Idle)
+impl<T> Loadable<T> {
+    pub fn is_loading(&self) -> bool {
+        matches!(self, Self::Idle | Self::Loading)
     }
 }
 

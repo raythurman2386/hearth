@@ -9,7 +9,7 @@ use chrono::Utc;
 
 use crate::state::{App, ConnectionStatus};
 
-use super::{NavEntry, RightSurface, Route, ShellState, SplashPhase, resolved_right_active};
+use super::{NavEntry, RightSurface, Route, SplashPhase, resolved_right_active};
 use crate::motion;
 
 /// Advance boot state. Returns true when visible state changed.
@@ -291,11 +291,6 @@ pub fn heal_space_filter(app: &mut App) -> bool {
         return true;
     }
     false
-}
-
-/// Snapshot the shell for tests without a window.
-pub fn debug_summary(state: &ShellState) -> String {
-    format!("{:?}:{:?}:{}", state.route, state.splash, state.active_chat)
 }
 
 #[cfg(test)]

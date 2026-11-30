@@ -51,18 +51,16 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
 
-use hearth_doc::SessionMessageEntry;
-use hearth_proto::{FileSearchMatch, HarnessId, SlashCommand, UserInputQuestion};
+use hearth_proto::{FileSearchMatch, HarnessId, SlashCommand};
 
 use rune::{TextEdit, Tx};
 
 use crate::state::App;
 
 use pure::{
-    COMPACT_TOTAL_HEIGHT as COMPACT_HEIGHT, COMPOSER_MAX_WIDTH as MAX_WIDTH, FlipMorph,
-    INPUT_LINE_HEIGHT, RESIZE_SETTLE_MS, ROUTE_SNAP_MS, Wizard, compact_input_capacity,
-    composer_flip, composer_total_height, flip_morph_step, input_request_resolved,
-    measured_flip_width, pending_input_request,
+    COMPACT_TOTAL_HEIGHT as COMPACT_HEIGHT, FlipMorph, INPUT_LINE_HEIGHT, RESIZE_SETTLE_MS,
+    ROUTE_SNAP_MS, Wizard, compact_input_capacity, composer_flip, composer_total_height,
+    flip_morph_step, input_request_resolved, measured_flip_width, pending_input_request,
 };
 
 /// Placeholder copy the shared input shows in each mode.
@@ -183,12 +181,8 @@ pub struct ComposerState {
 
     // -- compact/expanded flip (hysteresis; see `composer_flip`) --
     expanded_mode: bool,
-    /// Compact-mode input capacity, learned while compact.
-    compact_capacity: f32,
     /// Last input/pill width seen in the current mode (resize detection).
     last_seen_width: f32,
-    /// Stable outer composer width supplied by the layout.
-    last_available_width: Option<f32>,
     /// Set while an interactive resize is in flight; collapse is deferred
     /// until widths have settled for `RESIZE_SETTLE_MS`.
     width_changed_at: Option<Instant>,
@@ -231,9 +225,7 @@ impl Default for ComposerState {
             answered_requests: HashSet::new(),
             placeholder: Placeholder::COMPOSER.to_string(),
             expanded_mode: false,
-            compact_capacity: 0.0,
             last_seen_width: 0.0,
-            last_available_width: None,
             width_changed_at: None,
             flip_morph: None,
             last_rendered_height: 0.0,
@@ -294,16 +286,6 @@ impl ComposerState {
         }
     }
 
-    /// Whether a send is in flight.
-    pub fn is_sending(&self) -> bool {
-        self.sending
-    }
-
-    /// The composer column's max width (`max-w-3xl`).
-    pub fn max_width(&self) -> f32 {
-        MAX_WIDTH
-    }
-
     /// Staged attachments for the chat the composer is showing.
     pub fn staged(&self) -> &[StagedAttachment] {
         self.attachments
@@ -353,15 +335,6 @@ impl ComposerState {
         let before = self.thumbs.len();
         self.thumbs.retain(|id, _| keep.contains(id));
         self.thumbs.len() != before
-    }
-
-    /// The layout's stable composer width (from the container's `on_layout`).
-    pub fn note_available_width(&mut self, width: f32) -> bool {
-        let width = width.clamp(0.0, MAX_WIDTH);
-        let inner = (width - 2.0 * crate::theme::Theme::SPACE_LG).max(0.0);
-        self.last_available_width = Some(width);
-        self.compact_capacity = compact_input_capacity(inner);
-        false
     }
 
     /// The pill's laid-out rect: tracks the width (interactive resizes) and the
@@ -899,13 +872,6 @@ pub fn on_wizard_key(app: &mut App, ev: &rune::KeyEvent) -> bool {
 /// Give the composer's image cache the app's wake handle.
 pub fn set_waker(waker: rune::runtime::Waker) {
     attachments::set_waker(waker);
-}
-
-/// The question panel's input questions (the shell may ask before rendering).
-pub fn pending_questions(
-    transcript: &[SessionMessageEntry],
-) -> Option<(String, Vec<UserInputQuestion>)> {
-    pending_input_request(transcript)
 }
 
 #[cfg(test)]

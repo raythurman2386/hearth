@@ -169,8 +169,6 @@ pub const FADE_IN_SPEC: MotionSpec = MotionSpec::new(500, EASE_OUT_EXPO);
 pub const FADE_QUICK_SPEC: MotionSpec = MotionSpec::new(150, EASE);
 /// Popover-in: 0.14s.
 pub const MENU_IN_SPEC: MotionSpec = MotionSpec::new(140, EASE);
-/// Popover-out: 0.1s.
-pub const MENU_OUT_SPEC: MotionSpec = MotionSpec::new(100, EASE);
 /// Dialog-in: 0.18s.
 pub const DIALOG_IN_SPEC: MotionSpec = MotionSpec::new(180, EASE);
 /// Boot splash exit: 0.5s fade + 6px lift after a 0.15s hold.
@@ -183,12 +181,8 @@ pub const TAB_SLIDE_SPEC: MotionSpec = MotionSpec::new(150, EASE_OUT);
 pub const RESORT_SPEC: MotionSpec = MotionSpec::new(260, EASE_RESORT);
 /// Diff-pane per-file collapse: 180ms.
 pub const COLLAPSE_SPEC: MotionSpec = MotionSpec::new(180, EASE_OUT);
-/// Diff-pane chevron rotation: 200ms.
-pub const CHEVRON_SPEC: MotionSpec = MotionSpec::new(200, EASE);
 /// Rail-tick / scroll-to-row glide: 500ms ease-in-out.
 pub const SCROLL_GLIDE_SPEC: MotionSpec = MotionSpec::new(500, EASE_IN_OUT);
-/// CSS `transition-colors` default: 150ms.
-pub const HOVER_FADE_SPEC: MotionSpec = MotionSpec::new(150, EASE_TAILWIND);
 /// Hearth loader pulse period: 2.4s.
 pub const HEARTH_PULSE_SPEC: MotionSpec = MotionSpec::new(2400, EASE);
 /// Gradient matrix spinner wave period: 750ms.
@@ -219,49 +213,16 @@ pub const TAB_SLIDE: Spring = Spring::new(0.15, 0.0);
 pub const RESORT: Spring = Spring::new(0.26, 0.0);
 /// Diff-pane per-file collapse: 180ms.
 pub const COLLAPSE: Spring = Spring::new(0.18, 0.0);
-/// Diff-pane chevron rotation: 200ms.
-pub const CHEVRON: Spring = Spring::new(0.2, 0.0);
 /// Rail-tick / scroll-to-row glide, as a fixed-duration curve.
 pub const SCROLL_GLIDE: rune_motion::Curve = rune_motion::Curve::tween(0.5, Easing::EASE_IN_OUT);
-/// CSS `transition-colors` default: 150ms.
-pub const HOVER_FADE: Spring = Spring::new(0.15, 0.0);
-/// Hearth loader pulse period, in seconds.
-pub const HEARTH_PULSE_PERIOD: f64 = 2.4;
-/// Gradient matrix spinner wave period, in seconds.
-pub const GRADIENT_SPIN_PERIOD: f64 = 0.75;
 
 // ---------------------------------------------------------------------------
 // Element helpers
 // ---------------------------------------------------------------------------
 
-/// Standard entrance: fade + 4pt rise on the catalog spring.
-pub fn fade_in(el: El) -> El {
-    el.transition(Transition::offset(0.0, 4.0).springs(SpringPair::new(FADE_IN, FADE_QUICK)))
-}
-
-/// Quick opacity-only fade.
-pub fn fade_quick(el: El) -> El {
-    el.transition(Transition::opacity().springs(SpringPair::new(FADE_QUICK, FADE_QUICK)))
-}
-
-/// Popover entrance: fade plus a 0.96 scale from the anchored side.
-pub fn menu_in(el: El) -> El {
-    el.transition(Transition::scale(0.96).springs(SpringPair::new(MENU_IN, MENU_OUT)))
-}
-
-/// Dialog entrance: fade plus a 0.96 scale.
-pub fn dialog_in(el: El) -> El {
-    el.transition(Transition::scale(0.96).springs(SpringPair::new(DIALOG_IN, MENU_OUT)))
-}
-
 /// Boot-splash exit: fade + 6pt lift.
 pub fn splash_out(el: El) -> El {
     el.transition(Transition::offset(0.0, -6.0).springs(SpringPair::new(SPLASH_OUT, SPLASH_OUT)))
-}
-
-/// Animated pane width/height container motion.
-pub fn pane_motion(el: El) -> El {
-    el.motion(RESIZE)
 }
 
 /// Linear interpolation (pure layout tweens and tests).
@@ -275,22 +236,6 @@ pub use hearth_proto::motion::{
     PULSE_MIN_SCALE, PULSE_STAGGER, gspin_opacity, mark_cell_stagger, pulse_opacity, pulse_scale,
     pulse_wave, staggered_phase,
 };
-
-/// The measurement knob's scale: `HEARTH_MOTION_SCALE` multiplies every animation timeline
-/// (used by screenshot/benchmark runs). Values outside `0.05..=4.0` are ignored.
-pub fn speed_scale() -> f32 {
-    std::env::var("HEARTH_MOTION_SCALE")
-        .ok()
-        .and_then(|v| v.trim().parse::<f32>().ok())
-        .filter(|v| v.is_finite() && (0.05..=4.0).contains(v))
-        .unwrap_or(1.0)
-}
-
-/// Whether the host asks for reduced motion. Rune applies the consequences itself; views use
-/// this for their own bookkeeping (loader phases, drag thresholds).
-pub fn reduced_motion<S>(cx: &rune::Cx<S>) -> bool {
-    cx.is_reduced_motion()
-}
 
 #[cfg(test)]
 mod tests {
@@ -352,21 +297,5 @@ mod tests {
         assert_eq!(lerp(10.0, 30.0, 0.0), 10.0);
         assert_eq!(lerp(10.0, 30.0, 0.5), 20.0);
         assert_eq!(lerp(10.0, 30.0, 1.0), 30.0);
-    }
-
-    #[test]
-    fn speed_scale_rejects_nonsense() {
-        // The environment is process-global; just assert the filter's shape.
-        for value in ["0", "-1", "nan", "inf", "nope"] {
-            assert!(
-                value
-                    .parse::<f32>()
-                    .ok()
-                    .filter(|v| v.is_finite() && (0.05..=4.0).contains(v))
-                    .is_none(),
-                "{value}"
-            );
-        }
-        assert_eq!(1.0_f32, 1.0);
     }
 }

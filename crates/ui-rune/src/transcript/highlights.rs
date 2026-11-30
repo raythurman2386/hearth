@@ -1,11 +1,9 @@
-//! Highlight store: one bounded LRU of tokenized code blocks.
+//! Highlight store for inline tool diffs.
 //!
-//! The gpui UI tokenized on a background task and applied paint-only run
-//! colours when the document landed. The Rune port tokenizes synchronously
-//! through [`hearth_syntax`] on first use — tree-sitter highlighting is linear
-//! and sub-millisecond for transcript-sized fences — then keeps the neutral
-//! document in [`HighlightStore`] (LRU, 512 slots) and in the shared
-//! [`SyntaxHighlightCache`]. Colours still live outside the cache, so an
+//! Fenced code in markdown is coloured by rune-kit (`markdown/render.rs`).
+//! Tool diffs still tokenize here, synchronously through [`hearth_syntax`],
+//! and keep the neutral document in [`HighlightStore`] (LRU, 512 slots) and
+//! the shared [`SyntaxHighlightCache`]. Colours live outside the cache, so an
 //! appearance change recolours without parsing again.
 
 use std::collections::HashMap;
@@ -13,7 +11,6 @@ use std::sync::Arc;
 
 use hearth_syntax::{HighlightedDocument, LanguageId};
 
-use crate::markdown::parser::{Block, BlockTree};
 use crate::syntax_cache::{DocumentHighlightKey, SyntaxHighlightCache};
 
 use super::model::ToolDetail;
@@ -167,31 +164,6 @@ pub fn fence_tag(language: LanguageId) -> &'static str {
     }
 }
 
-/// Request highlights for the code blocks of a tree. `only` limits to one block
-/// index (split rows); `None` covers the whole tree.
-#[allow(dead_code)]
-pub fn code_highlight_for(
-    store: &mut HighlightStore,
-    row_id: &str,
-    tree: &BlockTree,
-    only: Option<usize>,
-) -> HashMap<usize, Option<Arc<HighlightedDocument>>> {
-    let mut out = HashMap::new();
-    for (ix, top) in tree.blocks.iter().enumerate() {
-        if only.is_some_and(|only| only != ix) {
-            continue;
-        }
-        if let Block::CodeBlock { language, code } = &top.block
-            && let Some(lang) = language
-                .as_deref()
-                .and_then(hearth_syntax::language_for_alias)
-        {
-            out.insert(ix, store.get(row_id, ix, lang, code));
-        }
-    }
-    out
-}
-
 /// Request the two source sides of an inline tool diff.
 pub fn tool_diff_highlight_for(
     store: &mut HighlightStore,
@@ -229,7 +201,6 @@ pub fn tool_diff_highlight_for(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::markdown::parser::parse_full;
 
     #[test]
     fn store_reuses_a_document_until_the_content_changes() {
@@ -255,15 +226,6 @@ mod tests {
             store.insert_for_test((format!("row{ix}"), 0), LanguageId::Rust, "fn main() {}");
         }
         assert_eq!(store.len(), MAX_HIGHLIGHT_ENTRIES);
-    }
-
-    #[test]
-    fn code_blocks_only_reach_the_store() {
-        let tree = parse_full("text\n\n```rust\nlet x = 1;\n```\n");
-        let mut store = HighlightStore::default();
-        let highlights = code_highlight_for(&mut store, "row", &tree, Some(1));
-        assert!(highlights.contains_key(&1));
-        assert!(highlights[&1].is_some());
     }
 
     #[test]

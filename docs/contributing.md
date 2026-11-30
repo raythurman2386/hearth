@@ -65,7 +65,7 @@ scripts/              # Packaging and smoke helpers
 
 1. Add or extend a type under `crates/harness` implementing `Harness`.
 2. Register it in `crates/engine/src/registry.rs` (lazy descriptor + install probe + factory). Keep descriptor fields aligned with the live harness (tests assert stability for several adapters).
-3. Wire UI affordances if needed (`crates/ui` icons, catalogs, Settings → Agents).
+3. Wire UI affordances if needed (`crates/ui-rune` icons, catalogs, Settings → Agents).
 4. If the engine default env should accept a new id, extend `harness_from_env` in `apps/hearth/src/main.rs` (today: `huginn`, `codex`, `grok`, `mock`; `raven` remains a data-compat alias).
 5. Add harness tests under `crates/harness/tests/` with fixtures where possible (see [testing](testing.md)).
 
@@ -74,7 +74,7 @@ scripts/              # Packaging and smoke helpers
 Huginn-style `plan` / `agent` / `chat` flow through:
 
 - `hearth_proto::SessionMode` on `RunRequest` / `ChatConfig`
-- UI Mode chip in `crates/ui/src/pickers/` (`model.rs` labels, `render.rs` chip)
+- UI Mode chip in `crates/ui-rune/src/pickers/` (`model.rs` labels, `render.rs` chip)
 - ACP apply path in `crates/harness/src/acp/run/setup.rs` (`session/set_mode` + config option category `mode`)
 - Live routing in `crates/engine/src/sessions/mod.rs` (`RuntimeConfig.mode`)
 

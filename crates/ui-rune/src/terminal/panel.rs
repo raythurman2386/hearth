@@ -228,29 +228,6 @@ fn scrollbar_metrics(
     })
 }
 
-/// Terminal scroll direction for a selection near the grid edge: positive
-/// scrolls up into history (alacritty's sign convention).
-fn selection_scroll_lines(geometry: GridGeometry, y: f32) -> i32 {
-    let grid_height = geometry.line_h * geometry.rows as f32;
-    if grid_height <= 0.0 {
-        return 0;
-    }
-    let edge = geometry.line_h.min(grid_height / 3.0);
-    let top = geometry.origin[1];
-    let bottom = top + grid_height;
-    let speed = |penetration: f32| {
-        let t = (penetration / edge).clamp(0.0, 1.0);
-        (1.0 + 2.0 * t * t).round() as i32
-    };
-    if y < top + edge {
-        speed(top + edge - y)
-    } else if y > bottom - edge {
-        -speed(y - (bottom - edge))
-    } else {
-        0
-    }
-}
-
 // ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
@@ -364,12 +341,6 @@ pub struct TerminalState {
     pub chats: HashMap<String, ChatTabs>,
     /// Shell-driven visibility gate: no RPC happens while closed (lazy).
     pub open: bool,
-    /// Right-pane surface host mode: the shell owns the tab strip, so the
-    /// internal bar hides and tabs are only created explicitly.
-    pub embedded: bool,
-    /// The right pane is mid-tween: keep painting the retained grid but do not
-    /// feed transient widths into the emulator.
-    pub resize_suspended: bool,
     pub tab_seq: u64,
     pub drag: Option<DragState>,
     /// Last reported grid placement; `None` until the first layout pass.
@@ -392,8 +363,6 @@ impl Default for TerminalState {
             rx,
             chats: HashMap::new(),
             open: false,
-            embedded: false,
-            resize_suspended: false,
             tab_seq: 0,
             drag: None,
             geometry: None,
@@ -412,7 +381,6 @@ impl std::fmt::Debug for TerminalState {
         f.debug_struct("TerminalState")
             .field("chats", &self.chats.len())
             .field("open", &self.open)
-            .field("embedded", &self.embedded)
             .finish()
     }
 }
@@ -434,14 +402,6 @@ impl TerminalState {
     /// session alive (detach ≠ close).
     pub fn set_open(&mut self, open: bool) {
         self.open = open;
-    }
-
-    pub fn set_embedded(&mut self, embedded: bool) {
-        self.embedded = embedded;
-    }
-
-    pub fn set_resize_suspended(&mut self, suspended: bool) {
-        self.resize_suspended = suspended;
     }
 
     // ---- derived accessors ----
@@ -475,20 +435,6 @@ impl TerminalState {
             Some(title) if !title.is_empty() => title.to_string(),
             _ => tab.title.clone(),
         }
-    }
-
-    /// `(key, title, exited)` for a chat's tabs, in tab order — the right-pane
-    /// surface strip reads this.
-    pub fn tab_summaries(&self, chat: &str) -> Vec<(u64, String, bool)> {
-        self.chats
-            .get(chat)
-            .map(|tabs| {
-                tabs.tabs
-                    .iter()
-                    .map(|t| (t.key, Self::display_title(t), t.exited.is_some()))
-                    .collect()
-            })
-            .unwrap_or_default()
     }
 
     // ---- open / stream lifecycle ----
@@ -675,9 +621,6 @@ impl TerminalState {
             cols,
             rows,
         });
-        if self.resize_suspended {
-            return false;
-        }
         let Some(chat) = chat else { return false };
         let Some(tab) = self.active_tab_mut(chat) else {
             return false;
@@ -1005,26 +948,6 @@ impl TerminalState {
         self.scrollbar_grab = None;
     }
 
-    /// One step of edge auto-scroll for a live selection; the shell can drive
-    /// this from a `wake_after` timer if it wants animated edge scrolling.
-    pub fn step_selection_scroll(&mut self, chat: &str) -> bool {
-        let (Some(drag), Some(geometry)) = (self.selection_drag, self.geometry) else {
-            return false;
-        };
-        if !drag.armed {
-            return false;
-        }
-        let lines = selection_scroll_lines(geometry, drag.position.1);
-        if lines == 0 {
-            return false;
-        }
-        self.scroll_active(chat, lines);
-        if let Some((point, side)) = self.grid_point_at(chat, drag.position.0, drag.position.1) {
-            self.with_emulator(chat, |emu| emu.update_selection(point, side));
-        }
-        true
-    }
-
     // ---- scrolling ----
 
     pub fn scroll_active(&mut self, chat: &str, delta_lines: i32) {
@@ -1332,7 +1255,7 @@ fn close_tab_action(app: &mut App, chat: &str, key: u64) {
     let target = chat_target(app, chat);
     let now_empty = app.terminal.close_tab(chat, key, engine, bridge, target);
     let drawer_open = app.terminal.open || app.shell.panels.get(chat).terminal_open;
-    if now_empty && !app.terminal.embedded && drawer_open {
+    if now_empty && drawer_open {
         hide_drawer(app, chat);
     }
 }
@@ -1397,7 +1320,7 @@ pub fn close_chat_tabs(app: &mut App, chat: &str) {
     app.terminal.chats.remove(chat);
     app.terminal.drag = None;
     let selected = app.selected_chat.as_deref() == Some(chat);
-    if selected && !app.terminal.embedded {
+    if selected {
         let drawer_open = app.terminal.open || app.shell.panels.get(chat).terminal_open;
         if drawer_open {
             hide_drawer(app, chat);
@@ -2014,14 +1937,6 @@ mod tests {
             cols: 35,
             rows: 9,
         }
-    }
-
-    #[test]
-    fn selection_edge_scroll_uses_terminal_direction() {
-        let geometry = test_geometry();
-        assert!(selection_scroll_lines(geometry, 28.0) > 0);
-        assert_eq!(selection_scroll_lines(geometry, 100.0), 0);
-        assert!(selection_scroll_lines(geometry, 208.0) < 0);
     }
 
     #[test]

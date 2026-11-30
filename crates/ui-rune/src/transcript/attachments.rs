@@ -85,6 +85,16 @@ fn spawn_load(app: &App, device_id: String, path: String, retry_in: Option<Durat
     });
 }
 
+/// Promote the composer's just-sent bytes into the shared image cache so the
+/// sender's own bubble resolves from memory instead of round-tripping.
+fn promote_composer_seeds(device_ids: &[String], path: &str) {
+    for device in device_ids {
+        if let Some((name, bytes)) = crate::composer::attachments::seeded_attachment(device, path) {
+            crate::attachments::seed_bytes(device, path, &name, bytes);
+        }
+    }
+}
+
 /// Effective load state for one attachment across its candidate devices: first
 /// Loaded source wins; otherwise loads are (re)claimed and the snapshot
 /// degrades Loading → Error with a scheduled retry wake-up.
@@ -94,6 +104,7 @@ fn attachment_state(app: &App, device_ids: &[String], path: &str) -> AttachmentS
             return AttachmentSnapshot::Loaded(image);
         }
     }
+    promote_composer_seeds(device_ids, path);
     let mut any_loading = false;
     let mut min_retry: Option<Duration> = None;
     for device in device_ids {

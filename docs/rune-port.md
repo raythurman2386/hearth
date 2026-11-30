@@ -92,7 +92,7 @@ Rune gotchas (from the Rune README):
 | pickers | `pickers/**` |
 | transcript | `transcript/**`, `markdown/**`, `rail.rs`, `badges.rs`, `attachments.rs` |
 | composer | `composer/**`, `notify.rs`, `sound.rs` |
-| shell | `shell/**`, `icons.rs`, `loaders.rs`, `motion.rs`, `edge_fade.rs`, `frost.rs` |
+| shell | `shell/**`, `icons.rs`, `loaders.rs`, `motion.rs`, `frost.rs` |
 
 Module files declare their own submodules (`pub mod …` in their own `mod.rs`).
 Do **not** edit another owner's files; expose a small public API and the lead

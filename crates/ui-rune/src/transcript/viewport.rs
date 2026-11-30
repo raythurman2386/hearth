@@ -24,17 +24,15 @@ pub const AT_BOTTOM_PX: f32 = 2.0;
 pub const MAX_SAVED_VIEWPORTS: usize = 256;
 
 /// A freshly-sent prompt rests this far below the transcript viewport's top.
-#[allow(dead_code)]
 pub const OWN_SEND_TOP_INSET_PX: f32 = Theme::TITLEBAR_HEIGHT + 10.0;
 
 /// Epsilon of extra height under the reservation.
-#[allow(dead_code)]
 pub const OWN_SEND_SCROLL_SLACK_PX: f32 = 2.0;
 
 /// Signed scroll direction: true when a wheel/touch sample is moving toward the
-/// bottom. Rune's own viewport uses this to decide whether a small band entry
-/// is a re-stick or a wheel-up escape.
-#[allow(dead_code)]
+/// bottom. The restick policy uses this so a small wheel-up near the bottom
+/// does not snap the view back.
+#[cfg(test)]
 pub fn moving_toward_bottom(distance: f32, previous_distance: f32) -> bool {
     distance < previous_distance
 }
@@ -50,7 +48,6 @@ pub fn should_restick(distance: f32, previous_distance: f32) -> bool {
 /// The reservation a held turn still needs: the room under the prompt's
 /// top-inset position (`usable` = viewport minus inset and bottom chrome) not
 /// yet consumed by the turn's own content.
-#[allow(dead_code)]
 pub fn own_turn_reservation(usable: f32, turn_height: f32) -> f32 {
     (usable - turn_height).max(0.0)
 }
@@ -119,14 +116,14 @@ impl TranscriptReplayState {
 /// The Rune port applies its restore through one `Tx` from a layout handler, so
 /// the token is only used by the restore tests and by callers that need to
 /// discard a deferred finalize; kept with the policy for parity.
-#[allow(dead_code)]
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ViewportFinalizeToken {
     pub generation: u64,
     pub layout_revision: u64,
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 impl ViewportFinalizeToken {
     pub fn still_current(self, generation: u64) -> bool {
         self.generation == generation

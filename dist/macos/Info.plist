@@ -30,7 +30,7 @@
     <true/>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026</string>
-    <!-- gpui renders via Metal. -->
+    <!-- Rune renders through Metal via wgpu. -->
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
 </dict>

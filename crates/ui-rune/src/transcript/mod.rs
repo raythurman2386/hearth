@@ -235,16 +235,6 @@ impl Default for TranscriptState {
 }
 
 impl TranscriptState {
-    /// A read-only state pinned to a subagent doc.
-    pub fn for_doc(doc_id: impl Into<String>, live: bool) -> Self {
-        Self {
-            doc_override: Some(doc_id.into()),
-            doc_live: live,
-            rail_enabled: false,
-            ..Self::default()
-        }
-    }
-
     /// Rebuild rows from app state. Cheap when nothing changed (the per-entry
     /// fingerprint cache short-circuits every untouched completed entry).
     ///

@@ -19,7 +19,7 @@ use rune::{
     icon, rich, row, text,
 };
 
-use crate::changes::{ChangesState, DiffScope};
+use crate::changes::ChangesState;
 use crate::state::App;
 use crate::theme::Theme;
 
@@ -921,15 +921,10 @@ fn error_banner(message: String, theme: &Theme) -> El {
         )
 }
 
-/// Whether a commit row wants its own tab (the shell may open a `DiffScope::Commit`
-/// surface from this): the pane pins the commit in place today.
-pub fn commit_scope() -> DiffScope {
-    DiffScope::Commit
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::changes::DiffScope;
 
     fn commit(sha: &str, parents: &[&str]) -> GitHistoryCommit {
         GitHistoryCommit {

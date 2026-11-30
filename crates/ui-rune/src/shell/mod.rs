@@ -826,10 +826,6 @@ pub fn submit_rename_chat(app: &mut App) {
     }
 }
 
-pub fn archive_chat(app: &mut App, chat_id: String) {
-    set_chat_archived(app, chat_id, true);
-}
-
 pub fn set_chat_archived(app: &mut App, chat_id: String, archived: bool) {
     app.shell.chat_menu = None;
     mutate(

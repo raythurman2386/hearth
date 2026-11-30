@@ -34,16 +34,6 @@ pub fn hash64(parts: &[&str]) -> u64 {
     hasher.finish()
 }
 
-/// The line the pointer is on. Only one element per anchor ever takes the
-/// hover — the unified row, or a split row's right column — so the anchor
-/// alone identifies it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HoverRow {
-    pub path: String,
-    pub side: CommentSide,
-    pub line: u32,
-}
-
 /// The one open draft.
 pub struct CommentDraft {
     /// Composer the note will stage onto, captured when the card opened. A

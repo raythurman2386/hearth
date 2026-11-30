@@ -50,15 +50,10 @@ pub const INPUT_LINE_HEIGHT: f32 = 22.75;
 pub const INPUT_TEXT_SIZE: f32 = 14.0;
 /// Single-select questions auto-advance after this long.
 pub const AUTO_ADVANCE_MS: u64 = 220;
-/// The `/` command discovery debounce / retry cadence, in milliseconds.
-pub const SLASH_DEBOUNCE_MS: u64 = 80;
 /// Caret blink half-period (standard textarea cadence: ~500ms on / 500ms off).
 /// Rune's `TextEdit` draws its own caret; kept as the reference cadence and for
 /// tests (the gpui input drove its own blink loop).
 pub const CARET_BLINK_MS: u64 = 500;
-/// Drag-selection autoscroll runs at the display-friendly 60fps cadence.
-/// Rune's `TextEdit` owns drag selection; kept for parity.
-pub const DRAG_SCROLL_FRAME_MS: u64 = 16;
 
 /// Hysteresis slack for the expanded→compact flip: once expanded, the composer
 /// only collapses when the text is comfortably narrower than the compact
